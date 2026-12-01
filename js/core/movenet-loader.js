@@ -11,7 +11,9 @@
   const POSE_URL =
     "https://cdn.jsdelivr.net/npm/@tensorflow-models/pose-detection@2.1.3/dist/pose-detection.min.js";
 
-  let detectorPromise = null;
+  let scriptsLoadedPromise = null;
+  let videoDetectorPromise = null;
+  let photoDetectorPromise = null;
 
   function loadExternalScript(src) {
     return new Promise((resolve, reject) => {
@@ -25,27 +27,67 @@
     });
   }
 
-  async function getMoveNetDetector(onProgress) {
-    if (detectorPromise) return detectorPromise;
-    detectorPromise = (async () => {
+  async function ensureMoveNetReady(onProgress) {
+    if (scriptsLoadedPromise) return scriptsLoadedPromise;
+    scriptsLoadedPromise = (async () => {
       try {
         if (onProgress) onProgress("Carregando TensorFlow.js...");
         await loadExternalScript(TFJS_URL);
         if (onProgress) onProgress("Carregando MoveNet Lightning...");
         await loadExternalScript(POSE_URL);
         await root.tf.ready();
-        const detector = await root.poseDetection.createDetector(
-          root.poseDetection.SupportedModels.MoveNet,
-          { modelType: root.poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING }
-        );
-        return detector;
       } catch (err) {
-        detectorPromise = null;
+        scriptsLoadedPromise = null;
         throw err;
       }
     })();
-    return detectorPromise;
+    return scriptsLoadedPromise;
   }
 
-  root.DIHMO.MoveNetLoader = Object.freeze({ getMoveNetDetector });
+  /** Detector para vídeo contínuo (webcam em tempo real). */
+  async function getMoveNetDetector(onProgress) {
+    if (videoDetectorPromise) return videoDetectorPromise;
+    videoDetectorPromise = (async () => {
+      try {
+        await ensureMoveNetReady(onProgress);
+        return await root.poseDetection.createDetector(
+          root.poseDetection.SupportedModels.MoveNet,
+          { modelType: root.poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING }
+        );
+      } catch (err) {
+        videoDetectorPromise = null;
+        throw err;
+      }
+    })();
+    return videoDetectorPromise;
+  }
+
+  /**
+   * Detector para fotos estáticas (Simulador por Foto):
+   * `enableSmoothing: false` evita misturar coordenadas entre FOTO 1 e FOTO 2.
+   */
+  async function getPhotoMoveNetDetector(onProgress) {
+    if (photoDetectorPromise) return photoDetectorPromise;
+    photoDetectorPromise = (async () => {
+      try {
+        await ensureMoveNetReady(onProgress);
+        return await root.poseDetection.createDetector(
+          root.poseDetection.SupportedModels.MoveNet,
+          {
+            modelType: root.poseDetection.movenet.modelType.SINGLEPOSE_LIGHTNING,
+            enableSmoothing: false
+          }
+        );
+      } catch (err) {
+        photoDetectorPromise = null;
+        throw err;
+      }
+    })();
+    return photoDetectorPromise;
+  }
+
+  root.DIHMO.MoveNetLoader = Object.freeze({
+    getMoveNetDetector,
+    getPhotoMoveNetDetector
+  });
 })(typeof window !== "undefined" ? window : globalThis);

@@ -50,10 +50,27 @@
       const metEl = document.getElementById(id + "-metrics");
       try {
         statusPill.textContent = "Detectando com MoveNet...";
-        const detector = await MoveNetLoader.getMoveNetDetector((msg) => {
+        const detector = await MoveNetLoader.getPhotoMoveNetDetector((msg) => {
           statusPill.textContent = msg;
         });
-        const poses = await detector.estimatePoses(img, { flipHorizontal: false });
+
+        // Renderiza em canvas offscreen nas dimensões NATURAIS da foto.
+        // Evita o bug do TF.js pose-detection que lê img.width/img.height (tamanho CSS)
+        // em vez de naturalWidth/naturalHeight, deslocando os pontos pro canto superior esquerdo.
+        const natW = img.naturalWidth || state[id].w || 640;
+        const natH = img.naturalHeight || state[id].h || 480;
+        state[id].w = natW;
+        state[id].h = natH;
+
+        const off = document.createElement("canvas");
+        off.width = natW;
+        off.height = natH;
+        const offCtx = off.getContext("2d");
+        offCtx.drawImage(img, 0, 0, natW, natH);
+
+        // Zera estado interno de crop/tracking entre fotos estáticas independentes
+        if (typeof detector.reset === "function") detector.reset();
+        const poses = await detector.estimatePoses(off, { flipHorizontal: false });
         statusPill.textContent = "Online (MoveNet ativo)";
         if (!poses || !poses.length || !poses[0].keypoints) {
           metEl.textContent =
@@ -91,7 +108,7 @@
       btnOnline.classList.add("active");
       btnOffline.classList.remove("active");
       try {
-        await MoveNetLoader.getMoveNetDetector((msg) => {
+        await MoveNetLoader.getPhotoMoveNetDetector((msg) => {
           statusPill.textContent = msg;
         });
         statusPill.textContent = "Online (MoveNet ativo)";
