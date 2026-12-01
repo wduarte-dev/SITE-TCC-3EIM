@@ -1,0 +1,414 @@
+/**
+ * Estilos específicos por módulo/aba:
+ * - Apresentação (slides)
+ * - Simulador por Foto
+ * - Tempo Real (Webcam + Aba Superior de Limiares + Comparativo ao vivo)
+ * - Simulador 2 (K / N / M / S)
+ */
+
+/* ==================== SLIDES ==================== */
+.slide-shell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.slide-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 24px;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+}
+
+.slide-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.sec-pill {
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-family: var(--font);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.sec-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sec-pill.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+[data-theme="dark"] .sec-pill.active {
+  color: #0b1120;
+}
+
+.slide-body {
+  padding: 24px 28px;
+  min-height: 520px;
+}
+
+.slide-empty {
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 2px dashed var(--border-strong);
+  border-radius: 14px;
+  background: var(--surface-alt);
+  padding: 32px;
+  gap: 12px;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.slide-empty.dragover,
+.slide-canvas-wrap.dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.slide-canvas-wrap {
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.slide-canvas-img {
+  max-width: 100%;
+  max-height: 68vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  display: block;
+}
+
+.slide-img-fallback {
+  display: none;
+  padding: 12px 16px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.slide-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  background: var(--surface-alt);
+  border-top: 1px solid var(--border);
+}
+
+.slide-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.dot:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.dot.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+[data-theme="dark"] .dot.active {
+  color: #0b1120;
+}
+
+/* ==================== SIMULADOR POR FOTO ==================== */
+.photo-stage {
+  position: relative;
+  width: 100%;
+  min-height: 260px;
+  background: var(--surface-alt);
+  border: 2px dashed var(--border-strong);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.photo-stage.has-img {
+  border-style: solid;
+  cursor: crosshair;
+}
+
+.photo-stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.photo-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.step-chip.done {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.step-chip.curr {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ==================== TEMPO REAL (ONLINE) ==================== */
+/* Aba superior de seleção dos limiares (Inicial + 3 empíricos: Dia 1, Dia 2, Juntas) */
+.rt-threshold-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-top: 14px;
+}
+
+@media (max-width: 820px) {
+  .rt-threshold-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.rt-th-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 13px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.rt-th-tab:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.rt-th-tab.active {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.rt-th-tab-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rt-th-tab-title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.rt-th-tab-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.rt-th-tab-cuts {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.rt-th-tab.active .rt-th-tab-title {
+  color: var(--accent);
+}
+
+/* Mini badge de estado ao vivo dentro de cada aba */
+.rt-live-dot {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--neutral-pill-bg);
+  color: var(--neutral-pill-text);
+  letter-spacing: 0.02em;
+}
+
+.rt-live-dot.st-CORRETA {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.rt-live-dot.st-ATENCAO {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.rt-live-dot.st-ALERTA {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.live-canvas-box {
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  background: #020617;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.live-canvas-box canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.kp-dot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+}
+
+/* Comparativo paralelo ao vivo (todos os conjuntos) */
+.rt-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media (max-width: 900px) {
+  .rt-compare-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.rt-compare-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 13px;
+  cursor: pointer;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.rt-compare-card:hover {
+  border-color: var(--border-strong);
+}
+
+.rt-compare-card.active {
+  background: var(--surface);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==================== SIMULADOR 2 (K / N / M / S) ==================== */
+.s2-chart-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+}
+
+.s2-chart-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}

@@ -1,0 +1,95 @@
+/**
+ * Design tokens — DIHMO TCC (ETEC Takashi Morita)
+ * Paleta curada em HSL para máxima legibilidade em projetor e tela (modo claro e escuro).
+ */
+:root {
+  /* Superfícies */
+  --bg: hsl(216 28% 96%);
+  --surface: hsl(0 0% 100%);
+  --surface-alt: hsl(214 32% 97%);
+  --surface-elevated: hsl(0 0% 100%);
+  --topbar-bg: hsl(222 47% 11%);
+  --topbar-border: hsl(217 33% 20%);
+
+  /* Bordas e sombras */
+  --border: hsl(214 25% 86%);
+  --border-strong: hsl(214 22% 76%);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+
+  /* Tipografia */
+  --text: hsl(222 47% 11%);
+  --text-secondary: hsl(215 25% 27%);
+  --muted: hsl(215 16% 45%);
+
+  /* Semântica */
+  --accent: hsl(221 76% 48%);
+  --accent-hover: hsl(221 80% 42%);
+  --accent-soft: hsl(217 100% 96%);
+  --accent-ring: hsla(221, 76%, 48%, 0.22);
+
+  --ok: hsl(160 84% 31%);
+  --ok-soft: hsl(152 76% 95%);
+
+  --warn: hsl(34 92% 41%);
+  --warn-soft: hsl(48 100% 95%);
+
+  --danger: hsl(0 74% 50%);
+  --danger-soft: hsl(0 93% 96%);
+
+  --neutral-pill-bg: hsl(214 26% 91%);
+  --neutral-pill-text: hsl(215 25% 27%);
+
+  --code-bg: hsl(214 30% 93%);
+  --code-text: hsl(222 47% 14%);
+
+  /* Raios e espaçamentos */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --transition: 150ms cubic-bezier(0.2, 0.6, 0.3, 1);
+
+  /* Fontes (com fallback local para uso 100% offline) */
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+}
+
+[data-theme="dark"] {
+  --bg: hsl(222 47% 7%);
+  --surface: hsl(222 40% 11%);
+  --surface-alt: hsl(219 34% 15%);
+  --surface-elevated: hsl(220 36% 14%);
+  --topbar-bg: hsl(224 50% 8%);
+  --topbar-border: hsl(217 30% 20%);
+
+  --border: hsl(217 26% 22%);
+  --border-strong: hsl(215 22% 32%);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow: 0 6px 22px rgba(0, 0, 0, 0.38);
+  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.48);
+
+  --text: hsl(210 40% 96%);
+  --text-secondary: hsl(214 25% 84%);
+  --muted: hsl(215 18% 64%);
+
+  --accent: hsl(213 94% 66%);
+  --accent-hover: hsl(213 96% 72%);
+  --accent-soft: hsla(217, 78%, 52%, 0.18);
+  --accent-ring: hsla(213, 94%, 66%, 0.28);
+
+  --ok: hsl(158 64% 52%);
+  --ok-soft: hsla(158, 72%, 32%, 0.22);
+
+  --warn: hsl(43 96% 58%);
+  --warn-soft: hsla(38, 88%, 38%, 0.22);
+
+  --danger: hsl(0 84% 66%);
+  --danger-soft: hsla(0, 74%, 42%, 0.24);
+
+  --neutral-pill-bg: hsl(217 28% 22%);
+  --neutral-pill-text: hsl(213 30% 86%);
+
+  --code-bg: hsl(218 32% 18%);
+  --code-text: hsl(210 38% 92%);
+}
