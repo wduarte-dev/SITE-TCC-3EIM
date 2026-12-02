@@ -29,10 +29,7 @@
     try {
       saved = localStorage.getItem("dihmo-theme");
     } catch (_) {}
-    const prefersDark =
-      window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initial =
-      saved === "dark" || saved === "light" ? saved : prefersDark ? "dark" : "light";
+    const initial = saved === "dark" || saved === "light" ? saved : "dark";
 
     function applyTheme(theme) {
       docEl.setAttribute("data-theme", theme);

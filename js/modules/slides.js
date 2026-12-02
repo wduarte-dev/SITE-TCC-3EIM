@@ -1,6 +1,7 @@
 /**
  * Aba 1 — Apresentação por seções independentes (Apresentação, Monografia, Hardware, Software).
- * Permite arrastar/adicionar imagens PNG, JPG, WebP ou SVG, ou pré-carregar de imgs/.
+ * Permite arrastar/adicionar imagens PNG, JPG, WebP ou SVG, pré-carregar de imgs/,
+ * e abrir cada seção em Tela Cheia (Fullscreen API + atalho F).
  */
 (function (root) {
   "use strict";
@@ -26,6 +27,7 @@
   function initSlides() {
     let activeSection = "Apresentação";
 
+    const slideShell = document.getElementById("slide-shell");
     const slidesContainer = document.getElementById("slides-container");
     const dotsWrap = document.getElementById("slide-dots");
     const secNav = document.getElementById("sec-nav");
@@ -33,10 +35,41 @@
     const btnAddSlides = document.getElementById("btn-add-slides");
     const btnRemoveSlide = document.getElementById("btn-remove-slide");
     const btnClearSec = document.getElementById("btn-clear-sec");
+    const btnFullscreen = document.getElementById("btn-fullscreen-sec");
     const btnPrev = document.getElementById("btn-prev");
     const btnNext = document.getElementById("btn-next");
 
-    if (!slidesContainer) return;
+    if (!slidesContainer || !slideShell) return;
+
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+
+    function updateFullscreenBtn() {
+      if (!btnFullscreen) return;
+      const hasSlides = SECOES_SLIDES[activeSection].length > 0;
+      if (isFullscreen()) {
+        btnFullscreen.textContent = "✕ Sair da tela cheia (ESC)";
+        btnFullscreen.disabled = false;
+      } else {
+        btnFullscreen.textContent = `⛶ Tela cheia (${activeSection})`;
+        btnFullscreen.disabled = !hasSlides;
+      }
+    }
+
+    async function toggleFullscreen() {
+      if (!SECOES_SLIDES[activeSection].length && !isFullscreen()) return;
+      try {
+        if (isFullscreen()) {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        } else {
+          if (slideShell.requestFullscreen) await slideShell.requestFullscreen();
+          else if (slideShell.webkitRequestFullscreen) slideShell.webkitRequestFullscreen();
+        }
+      } catch (_) {}
+      updateFullscreenBtn();
+    }
 
     function normalizeSlideEntry(item) {
       if (typeof item === "string") {
@@ -62,7 +95,7 @@
         secNav.appendChild(b);
       });
       const tabBtn = document.getElementById("tab-apresentacao-btn");
-      if (tabBtn) tabBtn.textContent = `Apresentação (${totalAll})`;
+      if (tabBtn) tabBtn.textContent = `Slides (${totalAll})`;
     }
 
     function bindDropzone(el) {
@@ -126,6 +159,7 @@
       btnClearSec.disabled = total === 0;
       btnPrev.disabled = total === 0 || idx === 0;
       btnNext.disabled = total === 0 || idx >= total - 1;
+      updateFullscreenBtn();
 
       dotsWrap.innerHTML = "";
       for (let i = 0; i < total; i++) {
@@ -149,7 +183,7 @@
             <h3 style="margin:0;">Seção "${activeSection}" vazia</h3>
             <p class="small muted" style="max-width:480px; margin:0;">
               Clique em <strong>+ Adicionar slides (PNG/JPG)</strong> acima ou arraste imagens PNG, JPG, WebP ou SVG para esta área.
-              Cada seção mantém sua própria lista de slides e paginação independente.
+              Depois use <strong>⛶ Tela cheia (${activeSection})</strong> ou a tecla <span class="kbd">F</span> para apresentar.
             </p>
           </div>`;
         bindDropzone(document.getElementById("slide-dropzone"));
@@ -191,6 +225,12 @@
       renderPresentation();
     });
 
+    if (btnFullscreen) {
+      btnFullscreen.addEventListener("click", toggleFullscreen);
+    }
+    document.addEventListener("fullscreenchange", updateFullscreenBtn);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenBtn);
+
     btnPrev.addEventListener("click", () => {
       if (SECAO_INDEX[activeSection] > 0) {
         SECAO_INDEX[activeSection]--;
@@ -209,6 +249,13 @@
       const view = document.getElementById("view-apresentacao");
       if (!view || !view.classList.contains("active")) return;
       if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+
+      if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+
       const total = SECOES_SLIDES[activeSection].length;
       if (!total) return;
 

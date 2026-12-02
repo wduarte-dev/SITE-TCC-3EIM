@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,12 +7,10 @@
   <meta name="tcc-coleta-versao" content="a09a588">
   <title>DIHMO — Apresentação de TCC | ETEC Takashi Morita</title>
 
-  <!-- Tipografia moderna (com fallback local instantâneo para modo 100% offline) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- CSS modular -->
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -21,44 +19,53 @@
 <body>
 
 <header class="topbar">
-  <div class="brand">
-    <span class="brand-badge">DIHMO</span>
-    <div>
-      <div class="brand-title">Sistema de Monitoramento de Home Office</div>
-      <div class="brand-sub">Técnico em Eletrônica · 3º EIM · ETEC Takashi Morita · Banca 02/12/2026 · coleta <code>a09a588</code></div>
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-badge">DIHMO</span>
+      <div class="brand-meta">
+        <span class="brand-title">Monitoramento de Home Office</span>
+        <span class="brand-sub">3º EIM · ETEC Takashi Morita · <code>a09a588</code></span>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Modos do site">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="apresentacao" id="tab-apresentacao-btn">Slides</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="analise">Análise (n=35)</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="simulador">Limiares</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="foto">Foto</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="realtime">Tempo Real</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="simulador2">Estados K/N/M/S</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="theme-btn" id="btn-theme" type="button" title="Alternar modo claro/escuro">☀️ Claro</button>
     </div>
   </div>
-  <nav class="tabs" role="tablist" aria-label="Modos do site">
-    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="apresentacao" id="tab-apresentacao-btn">Apresentação</button>
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="analise">Modo Análise</button>
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="simulador">Simulador de Limiares</button>
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="foto">Simulador por Foto</button>
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="realtime">Tempo Real (Online)</button>
-    <button class="tab-btn" role="tab" aria-selected="false" data-tab="simulador2">Simulador 2 (K / N / M / S)</button>
-    <button class="theme-btn" id="btn-theme" type="button" title="Alternar modo claro/escuro">🌙 Escuro</button>
-  </nav>
 </header>
 
 <main class="container">
 
-  <!-- ==================== ABA 1: MODO APRESENTAÇÃO ==================== -->
+  <!-- ==================== ABA 1: APRESENTAÇÃO (SLIDES + TELA CHEIA POR SEÇÃO) ==================== -->
   <section id="view-apresentacao" class="view active" aria-label="Apresentação de slides">
-    <div class="slide-shell">
+    <div class="slide-shell" id="slide-shell">
       <div class="slide-header">
-        <div>
+        <div class="flex-row">
           <span class="pill pill-gray" id="slide-sec-badge">Apresentação</span>
-          <span class="pill pill-blue" id="slide-badge" style="margin-left:6px;">0 slides</span>
-          <span class="small muted" style="margin-left:8px;" id="slide-kicker"></span>
+          <span class="pill pill-blue" id="slide-badge">0 slides</span>
+          <span class="small muted" id="slide-kicker"></span>
         </div>
-        <div class="small muted">Navegação da seção: <span class="kbd">←</span> <span class="kbd">→</span> · <span class="kbd">Home</span> / <span class="kbd">End</span></div>
+        <div class="flex-row">
+          <span class="small muted"><span class="kbd">←</span> <span class="kbd">→</span> · <span class="kbd">F</span> tela cheia</span>
+          <button class="btn-secondary" type="button" id="btn-fullscreen-sec" disabled>⛶ Tela cheia (Apresentação)</button>
+        </div>
       </div>
 
       <div class="slide-toolbar">
         <div class="flex-row" id="sec-nav" aria-label="Seções independentes"></div>
         <div class="flex-row">
           <input type="file" id="slide-file-input" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/*" multiple style="display:none;">
-          <button class="btn-primary" type="button" id="btn-add-slides">+ Adicionar slides (PNG/JPG)</button>
-          <button class="btn-danger-outline" type="button" id="btn-remove-slide" disabled>Remover slide atual</button>
+          <button class="btn-primary" type="button" id="btn-add-slides">+ Adicionar slides</button>
+          <button class="btn-danger-outline" type="button" id="btn-remove-slide" disabled>Remover atual</button>
           <button class="btn-danger-outline" type="button" id="btn-clear-sec" disabled>Limpar seção</button>
         </div>
       </div>
@@ -78,7 +85,7 @@
     <div class="card">
       <div class="flex-between">
         <div>
-          <h1>Modo Análise — Inspeção por Participante e Baseline</h1>
+          <h1>Modo Análise — Participante e Baseline</h1>
           <p class="small muted">Compare as 7 etapas do protocolo (<code>coleta_logica.py</code>) de qualquer participante (n = 35) com sua baseline individual.</p>
         </div>
         <div class="flex-row">
@@ -171,26 +178,26 @@
     </div>
 
     <div class="card section-gap">
-      <h2>Glossário das Medidas e Parâmetros do Sistema</h2>
+      <h2>Glossário das Medidas e Parâmetros</h2>
       <div class="grid-2 section-gap small">
         <div>
           <ul>
             <li><strong><code>a</code>:</strong> distância em pixels entre a orelha esquerda e o ombro esquerdo.</li>
-            <li><strong><code>b</code>:</strong> distância entre os dois ombros (referência de escala que cancela a distância até a câmera).</li>
-            <li><strong><code>c</code>:</strong> distância entre as duas orelhas (usada em <code>c/b</code> no estudo de validação).</li>
-            <li><strong><code>θ</code> (teta):</strong> ângulo do segmento orelha–ombro em relação à vertical da imagem.</li>
+            <li><strong><code>b</code>:</strong> distância entre os dois ombros (escala que cancela distância até a câmera).</li>
+            <li><strong><code>c</code>:</strong> distância entre as duas orelhas (usada em <code>c/b</code>).</li>
+            <li><strong><code>θ</code> (teta):</strong> ângulo do segmento orelha–ombro em relação à vertical.</li>
             <li><strong><code>desvio_angulo</code> (°):</strong> <code>|θ − baseline_angulo|</code>; no Pi, limiar atual = <code>12,0°</code>.</li>
-            <li><strong><code>queda_razao_pct</code> (%):</strong> redução percentual de <code>a/b</code> frente à baseline (aumento de <code>a/b</code> não gera alerta).</li>
+            <li><strong><code>queda_razao_pct</code> (%):</strong> redução percentual de <code>a/b</code> frente à baseline.</li>
           </ul>
         </div>
         <div>
           <ul>
-            <li><strong><code>d_b</code> (%):</strong> variação percentual da largura de ombros <code>b</code> frente à baseline (aproximação/afastamento).</li>
-            <li><strong><code>d_cb</code> (%):</strong> variação percentual de <code>c/b</code> frente à baseline (sobe na projeção/queda da cabeça).</li>
-            <li><strong><code>d_nose</code> (% de b):</strong> deslocamento vertical do nariz em relação ao ponto médio dos ombros, normalizado por <code>b</code>.</li>
+            <li><strong><code>d_b</code> (%):</strong> variação percentual da largura de ombros <code>b</code> frente à baseline.</li>
+            <li><strong><code>d_cb</code> (%):</strong> variação percentual de <code>c/b</code> frente à baseline.</li>
+            <li><strong><code>d_nose</code> (% de b):</strong> deslocamento vertical do nariz em relação aos ombros, normalizado por <code>b</code>.</li>
             <li><strong><code>pct_sem_usuario</code> (%):</strong> percentual de quadros sem detecção válida (confiança ≤ <code>0,4</code>).</li>
-            <li><strong><code>K / N / M / S</code>:</strong> <code>K = 60</code> quadros ruins (disparo no 61º), <code>N = 5</code> perdas toleradas, <code>M = 31</code> ruins medidos (trava) e <code>S = 12</code> quadros bons seguidos para sair do ALERTA.</li>
-            <li><strong>Hardware / Pomodoro:</strong> Raspberry Pi 3B headless, LCD 16×2 HD44780 (ou OLED 128×64), botões B1/B2/B3 (GPIO 17/27/22, 3,3 V) e preset padrão <code>25/5</code> (pausa longa 15 min a cada 4 focos).</li>
+            <li><strong><code>K / N / M / S</code>:</strong> <code>K=60</code> (disparo no 61º), <code>N=5</code> perdas toleradas, <code>M=31</code> ruins medidos e <code>S=12</code> bons seguidos para sair do ALERTA.</li>
+            <li><strong>Hardware / Pomodoro:</strong> Raspberry Pi 3B, LCD 16×2 HD44780 (ou OLED 128×64), B1/B2/B3 (GPIO 17/27/22, 3,3 V), preset <code>25/5</code> (4 ciclos).</li>
           </ul>
         </div>
       </div>
@@ -202,13 +209,13 @@
     <div class="card">
       <div class="flex-between">
         <div>
-          <h2>Simulador de Limiares (sobre os dados reais · n = 35)</h2>
-          <p class="small muted">Ajuste os cortes e observe imediatamente os <strong>falsos alarmes</strong> (Etapa 4 — Relaxada) e as <strong>detecções</strong> nas 5 etapas de má postura (E2, E3, E5, E6 e E7).</p>
+          <h2>Simulador de Limiares (n = 35)</h2>
+          <p class="small muted">Compare falsos alarmes (Etapa 4 — Relaxada) e detecções nas 5 etapas de má postura (E2, E3, E5, E6, E7).</p>
         </div>
         <div class="flex-row">
           <button class="preset-btn" data-preset="inicial">Inicial (12° / 12%)</button>
-          <button class="preset-btn" data-preset="dia1">Dia 1 · 23/11 (n=20)</button>
-          <button class="preset-btn" data-preset="dia2">Dia 2 · 27/11 (n=15)</button>
+          <button class="preset-btn" data-preset="dia1">Dia 1 (n=20)</button>
+          <button class="preset-btn" data-preset="dia2">Dia 2 (n=15)</button>
           <button class="preset-btn active" data-preset="juntas">Juntas (n=35)</button>
         </div>
       </div>
@@ -220,7 +227,7 @@
             <span class="mono" style="font-weight:700; color:var(--accent);" id="val-ang">4,23°</span>
           </div>
           <input type="range" id="sl-ang" min="1" max="20" step="0.01" value="4.23">
-          <label class="small muted"><input type="checkbox" id="chk-ang" checked> Ativo (<code>desvio_angulo &gt; corte</code>)</label>
+          <label class="small muted"><input type="checkbox" id="chk-ang" checked> Ativo (<code>desvio_angulo</code>)</label>
         </div>
 
         <div class="card-muted">
@@ -229,7 +236,7 @@
             <span class="mono" style="font-weight:700; color:var(--accent);" id="val-qr">15,00%</span>
           </div>
           <input type="range" id="sl-qr" min="2" max="35" step="0.01" value="15.00">
-          <label class="small muted"><input type="checkbox" id="chk-qr" checked> Ativo (só quando a/b diminui)</label>
+          <label class="small muted"><input type="checkbox" id="chk-qr" checked> Ativo (queda de a/b)</label>
         </div>
 
         <div class="card-muted">
@@ -238,7 +245,7 @@
             <span class="mono" style="font-weight:700; color:var(--accent);" id="val-cb">10,24%</span>
           </div>
           <input type="range" id="sl-cb" min="2" max="30" step="0.01" value="10.24">
-          <label class="small muted"><input type="checkbox" id="chk-cb" checked> Ativo (<code>d_cb &gt; corte</code>)</label>
+          <label class="small muted"><input type="checkbox" id="chk-cb" checked> Ativo (<code>d_cb</code>)</label>
         </div>
 
         <div class="card-muted">
@@ -247,25 +254,25 @@
             <span class="mono" style="font-weight:700; color:var(--accent);" id="val-dn">13,80%</span>
           </div>
           <input type="range" id="sl-dn" min="2" max="40" step="0.01" value="13.80">
-          <label class="small muted"><input type="checkbox" id="chk-dn" checked> Ativo (<code>d_nose &gt; corte</code>)</label>
+          <label class="small muted"><input type="checkbox" id="chk-dn" checked> Ativo (<code>d_nose</code>)</label>
         </div>
       </div>
 
       <div class="grid-3 section-gap">
-        <div class="card" style="border-left:4px solid var(--danger);">
+        <div class="card-muted" style="border-left:4px solid var(--danger);">
           <div class="kpi" style="color:var(--danger);" id="sim-fa-count">—</div>
-          <div class="kpi-label">Falsos alarmes na Etapa 4 (Relaxada · n = 35)</div>
+          <div class="kpi-label">Falsos alarmes · Etapa 4 (Relaxada)</div>
           <div class="small muted" style="margin-top:6px;" id="sim-fa-ids"></div>
         </div>
-        <div class="card" style="border-left:4px solid var(--ok);">
+        <div class="card-muted" style="border-left:4px solid var(--ok);">
           <div class="kpi" style="color:var(--ok);" id="sim-det-total">—</div>
-          <div class="kpi-label">Detecção média nas 5 etapas de má postura (E2, E3, E5, E6, E7)</div>
+          <div class="kpi-label">Detecção média · Má postura (E2–E7)</div>
           <div class="small muted" style="margin-top:6px;" id="sim-det-sub"></div>
         </div>
-        <div class="card" style="border-left:4px solid var(--accent);">
+        <div class="card-muted" style="border-left:4px solid var(--accent);">
           <div class="kpi" style="color:var(--accent);" id="sim-e1-fa">0 / 35 (0,0%)</div>
-          <div class="kpi-label">Falsos alarmes na Etapa 1 (Correta · baseline)</div>
-          <div class="small muted" style="margin-top:6px;">Etapa 1 é a referência individual de cada participante.</div>
+          <div class="kpi-label">Falsos alarmes · Etapa 1 (Baseline)</div>
+          <div class="small muted" style="margin-top:6px;">Referência individual de cada pessoa.</div>
         </div>
       </div>
 
@@ -277,7 +284,7 @@
               <th>Tipo</th>
               <th class="num">Disparos</th>
               <th style="width:32%;">Taxa (%)</th>
-              <th class="small">Quem disparou (por métrica)</th>
+              <th class="small">Disparos por métrica</th>
             </tr>
           </thead>
           <tbody></tbody>
@@ -291,8 +298,8 @@
     <div class="card">
       <div class="flex-between">
         <div>
-          <h2>Simulador por Foto — Teste com Baseline e 4 Conjuntos de Limiares</h2>
-          <p class="small muted">Envie uma foto de referência (<strong>FOTO 1</strong>) e uma foto de teste (<strong>FOTO 2</strong>), obtenha os 5 pontos anatômicos e compare nos 4 conjuntos usando o port fiel de <code>postura_logica.py</code>.</p>
+          <h2>Simulador por Foto — Baseline vs. Teste</h2>
+          <p class="small muted">Compare FOTO 1 (correta) e FOTO 2 (teste) nos 4 conjuntos oficiais de limiares.</p>
         </div>
         <div class="flex-row">
           <div class="mode-switch" role="group" aria-label="Modo de detecção por foto">
@@ -303,25 +310,19 @@
         </div>
       </div>
 
-      <div class="callout warn small">
-        <strong>Simulação com foto (não substitui a webcam em tempo real).</strong><br>
-        <strong>OFFLINE (padrão):</strong> 100% sem internet — marque os 5 pontos manualmente sobre cada imagem.<br>
-        <strong>ONLINE (MoveNet):</strong> carrega <code>MoveNet SinglePose Lightning</code> (TensorFlow.js) sob demanda e detecta os 5 pontos com <code>LIMIAR_CONFIANCA = 0.4</code>.
-      </div>
-
       <div class="grid-2 section-gap">
         <div class="card-muted">
           <div class="flex-between" style="margin-bottom:8px;">
-            <h3 style="margin:0;">FOTO 1 — Postura de referência (baseline)</h3>
+            <h3 style="margin:0;">FOTO 1 — Referência (baseline)</h3>
             <div class="flex-row">
-              <button class="preset-btn" type="button" id="f1-undo">Desfazer ponto</button>
-              <button class="preset-btn" type="button" id="f1-clear">Limpar pontos</button>
+              <button class="preset-btn" type="button" id="f1-undo">Desfazer</button>
+              <button class="preset-btn" type="button" id="f1-clear">Limpar</button>
             </div>
           </div>
           <input type="file" id="f1-input" accept="image/*" style="margin-bottom:10px; width:100%;">
           <div class="flex-row small" id="f1-steps" style="margin-bottom:10px;"></div>
           <div class="photo-stage" id="f1-stage">
-            <span class="small muted" id="f1-placeholder">Envie a FOTO 1 (postura correta) para marcar os 5 pontos</span>
+            <span class="small muted" id="f1-placeholder">Envie a FOTO 1 (postura correta)</span>
             <img id="f1-img" alt="Foto 1 — baseline" style="display:none;">
             <svg class="photo-overlay" id="f1-svg"></svg>
           </div>
@@ -332,14 +333,14 @@
           <div class="flex-between" style="margin-bottom:8px;">
             <h3 style="margin:0;">FOTO 2 — Postura de teste</h3>
             <div class="flex-row">
-              <button class="preset-btn" type="button" id="f2-undo">Desfazer ponto</button>
-              <button class="preset-btn" type="button" id="f2-clear">Limpar pontos</button>
+              <button class="preset-btn" type="button" id="f2-undo">Desfazer</button>
+              <button class="preset-btn" type="button" id="f2-clear">Limpar</button>
             </div>
           </div>
           <input type="file" id="f2-input" accept="image/*" style="margin-bottom:10px; width:100%;">
           <div class="flex-row small" id="f2-steps" style="margin-bottom:10px;"></div>
           <div class="photo-stage" id="f2-stage">
-            <span class="small muted" id="f2-placeholder">Envie a FOTO 2 (postura a testar) para marcar os 5 pontos</span>
+            <span class="small muted" id="f2-placeholder">Envie a FOTO 2 (postura a testar)</span>
             <img id="f2-img" alt="Foto 2 — teste" style="display:none;">
             <svg class="photo-overlay" id="f2-svg"></svg>
           </div>
@@ -349,93 +350,136 @@
 
       <div class="card-muted section-gap" id="foto-diff-box">
         <strong>Comparação FOTO 2 vs. Baseline (FOTO 1):</strong>
-        <span class="small muted">Marque os 5 pontos nas duas fotos para calcular <code>desvio_angulo</code>, <code>queda_razao_pct</code>, <code>d_cb</code> e <code>d_nose</code>.</span>
+        <span class="small muted">Envie as duas fotos para calcular os desvios.</span>
       </div>
 
       <div class="section-gap">
-        <h3>Resultado por conjunto de limiares</h3>
-        <p class="small muted">Critério de rótulo: <span class="status-badge status-OK">OK</span> nenhuma medida passou · <span class="status-badge status-ALERTA">ALERTA</span> 1 medida passou · <span class="status-badge status-MA">MÁ</span> 2 ou mais medidas passaram.</p>
+        <div class="flex-between">
+          <h3 style="margin:0;">Resultado por conjunto de limiares</h3>
+          <span class="small muted"><span class="status-badge status-OK">OK</span> 0 · <span class="status-badge status-ALERTA">ALERTA</span> 1 · <span class="status-badge status-MA">MÁ</span> 2+</span>
+        </div>
         <div class="grid-4 section-gap" id="foto-results-grid"></div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== ABA 5: TEMPO REAL (WEBCAM · ONLINE MOVENET) ==================== -->
+  <!-- ==================== ABA 5: TEMPO REAL (HUD B + C) ==================== -->
   <section id="view-realtime" class="view" aria-label="Tempo Real Online com MoveNet">
     <div class="card">
       <div class="flex-between">
         <div>
-          <h2>Tempo Real (Webcam · Online com MoveNet Lightning)</h2>
-          <p class="small muted">Selecione na aba superior entre os conjuntos de limiares (<strong>Inicial do Pi</strong> + os <strong>3 conjuntos empíricos: Dia 1, Dia 2 e Juntas</strong>). Todos rodam em paralelo sobre a mesma baseline para comparar o nível de detecção ao vivo.</p>
+          <h2>Monitoramento em Tempo Real (MoveNet)</h2>
+          <p class="small muted">Selecione o conjunto na aba acima. Os 4 avaliadores rodam em paralelo sobre a mesma baseline.</p>
         </div>
-        <span class="pill pill-gray" id="rt-model-badge">MoveNet não carregado</span>
+        <div class="flex-row">
+          <span class="small mono muted" id="rt-baseline">Sem baseline</span>
+          <span class="pill pill-gray" id="rt-model-badge">MoveNet offline</span>
+        </div>
       </div>
 
-      <!-- ABA SUPERIOR DE SELEÇÃO DOS LIMIARES -->
+      <!-- ABA SUPERIOR DOS 4 LIMIARES -->
       <div class="rt-threshold-tabs" id="rt-threshold-tabs" role="tablist" aria-label="Selecionar conjunto de limiares em tempo real"></div>
 
-      <div class="callout small" id="rt-active-params"></div>
-
+      <!-- CONTROLES ENXUTOS -->
       <div class="flex-between section-gap">
         <div class="flex-row">
-          <button class="btn-primary" type="button" id="rt-btn-start">Iniciar câmera + MoveNet (Online)</button>
-          <button class="preset-btn" type="button" id="rt-btn-recal" disabled>Recalibrar</button>
-          <button class="btn-danger-outline" type="button" id="rt-btn-stop" disabled>Parar câmera</button>
-          <label class="small muted" style="display:inline-flex; align-items:center; gap:5px; margin-left:4px;">
+          <button class="btn-primary" type="button" id="rt-btn-start">▶ Iniciar câmera + MoveNet</button>
+          <button class="btn-secondary" type="button" id="rt-btn-recal" disabled>Recalibrar</button>
+          <button class="btn-danger-outline" type="button" id="rt-btn-stop" disabled>Parar</button>
+          <label class="small muted" style="display:inline-flex; align-items:center; gap:5px; margin-left:6px;">
             <input type="checkbox" id="rt-fast-cal"> Calibração rápida (3s + 3s)
           </label>
         </div>
-        <span class="small muted" id="rt-msg">Clique em "Iniciar câmera + MoveNet (Online)" para começar.</span>
+        <span class="small muted" id="rt-msg">Clique em "Iniciar câmera + MoveNet" para começar.</span>
       </div>
 
+      <!-- CONSOLE PRINCIPAL: CÂMERA À ESQUERDA + HUD B+C À DIREITA -->
       <div class="grid-2 section-gap" style="align-items:start;">
         <div>
           <div class="live-canvas-box">
             <video id="rt-video" playsinline muted style="display:none;"></video>
             <canvas id="rt-canvas" width="640" height="480"></canvas>
           </div>
-          <div class="flex-row section-gap" id="rt-vis-dots">
-            <span class="kp-dot-pill" id="rt-dot-orelha">● Orelha esq.</span>
-            <span class="kp-dot-pill" id="rt-dot-ombro1">● Ombro esq.</span>
-            <span class="kp-dot-pill" id="rt-dot-ombro2">● Ombro dir.</span>
-            <span class="kp-dot-pill" id="rt-dot-orelha2" title="Usado nos conjuntos 4m (c/b)">● Orelha dir. (4m)</span>
-            <span class="kp-dot-pill" id="rt-dot-nariz" title="Usado nos conjuntos 4m (d_nose)">● Nariz (4m)</span>
+          <div class="flex-between section-gap">
+            <div class="flex-row" id="rt-vis-dots">
+              <span class="kp-dot-pill" id="rt-dot-orelha">● Orelha E</span>
+              <span class="kp-dot-pill" id="rt-dot-ombro1">● Ombro E</span>
+              <span class="kp-dot-pill" id="rt-dot-ombro2">● Ombro D</span>
+              <span class="kp-dot-pill" id="rt-dot-orelha2">● Orelha D</span>
+              <span class="kp-dot-pill" id="rt-dot-nariz">● Nariz</span>
+            </div>
             <span class="small mono muted" id="rt-fps">0,0 fps</span>
           </div>
         </div>
 
-        <div class="card-muted">
-          <div class="flex-between" style="margin-bottom:12px;">
+        <div class="rt-hud-panel">
+          <!-- HERO STATUS (OPÇÃO B + C) -->
+          <div class="rt-status-hero" id="rt-status-hero">
             <div>
-              <div class="kpi-label">status_exibido · <span id="rt-active-label">Juntas</span></div>
-              <div class="kpi" id="rt-status-exibido">AGUARDANDO_CALIBRACAO</div>
+              <div class="kpi-label" id="rt-active-label">Juntas · 23+27/11</div>
+              <div class="rt-hero-state" id="rt-status-exibido">AGUARDANDO</div>
             </div>
-            <span class="pill pill-gray" id="rt-status-quadro">quadro: —</span>
+            <span class="pill pill-gray mono" id="rt-status-quadro">quadro: —</span>
           </div>
 
-          <div class="table-wrap">
-            <table>
-              <tbody>
-                <tr><th>Baseline (θ / a/b / c/b)</th><td class="num" id="rt-baseline">Não calibrada</td></tr>
-                <tr><th>Ângulo suavizado / desvio</th><td class="num" id="rt-ang">—</td></tr>
-                <tr><th>Razão a/b / queda</th><td class="num" id="rt-raz">—</td></tr>
-                <tr><th>Alta c/b (4m)</th><td class="num" id="rt-cb">—</td></tr>
-                <tr><th>Deslocamento nariz (4m)</th><td class="num" id="rt-dn">—</td></tr>
-                <tr><th>Contador (c / K = 60)</th><td class="num" id="rt-cont">0 / 60</td></tr>
-                <tr><th>Medidos (medidos / M = 31)</th><td class="num" id="rt-med">0 / 31</td></tr>
-                <tr><th>Perdas seguidas (perdidos / N = 5)</th><td class="num" id="rt-perd">0 / 5</td></tr>
-                <tr><th>Saída do ALERTA (bons / S = 12)</th><td class="num" id="rt-bons">0 / 12</td></tr>
-              </tbody>
-            </table>
+          <!-- 4 KPIs GRANDES E LIMPOS (OPÇÃO C) -->
+          <div class="rt-kpi-grid">
+            <div class="rt-kpi-tile">
+              <div class="kpi-label">Desvio Ângulo θ</div>
+              <div class="rt-kpi-num" id="rt-ang">—</div>
+              <div class="rt-kpi-sub mono" id="rt-ang-sub">aguardando baseline</div>
+            </div>
+            <div class="rt-kpi-tile">
+              <div class="kpi-label">Queda Razão a/b</div>
+              <div class="rt-kpi-num" id="rt-raz">—</div>
+              <div class="rt-kpi-sub mono" id="rt-raz-sub">aguardando baseline</div>
+            </div>
+            <div class="rt-kpi-tile">
+              <div class="kpi-label">Alta c/b (4m)</div>
+              <div class="rt-kpi-num" id="rt-cb">—</div>
+              <div class="rt-kpi-sub mono" id="rt-cb-sub">orelha–orelha / b</div>
+            </div>
+            <div class="rt-kpi-tile">
+              <div class="kpi-label">Nariz d_nose (4m)</div>
+              <div class="rt-kpi-num" id="rt-dn">—</div>
+              <div class="rt-kpi-sub mono" id="rt-dn-sub">deslocamento / b</div>
+            </div>
+          </div>
+
+          <!-- 4 MEDIDORES SEGMENTADOS DE BANCADA (OPÇÃO B) -->
+          <div class="rt-gauges-box">
+            <div class="kpi-label" style="margin-top:0; margin-bottom:10px;">Máquina de Estados (K / M / N / S)</div>
+            <div class="seg-gauge-list">
+              <div class="seg-gauge">
+                <span class="seg-label">K=60</span>
+                <div class="seg-cells" id="rt-seg-k"></div>
+                <span class="seg-val" id="rt-cont">0 / 60</span>
+              </div>
+              <div class="seg-gauge">
+                <span class="seg-label">M=31</span>
+                <div class="seg-cells" id="rt-seg-m"></div>
+                <span class="seg-val" id="rt-med">0 / 31</span>
+              </div>
+              <div class="seg-gauge">
+                <span class="seg-label">N=5</span>
+                <div class="seg-cells" id="rt-seg-n"></div>
+                <span class="seg-val" id="rt-perd">0 / 5</span>
+              </div>
+              <div class="seg-gauge">
+                <span class="seg-label">S=12</span>
+                <div class="seg-cells" id="rt-seg-s"></div>
+                <span class="seg-val" id="rt-bons">0 / 12</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- COMPARAÇÃO AO VIVO PARALELA -->
+      <!-- COMPARAÇÃO SIMULTÂNEA -->
       <div class="section-gap">
         <div class="flex-between">
-          <h3 style="margin:0;">Comparação simultânea dos limiares ao vivo</h3>
-          <span class="small muted">Clique em qualquer cartão ou na aba superior para focar a telemetria detalhada.</span>
+          <h3 style="margin:0;">Comparação simultânea dos 4 limiares</h3>
+          <span class="small muted">Clique em qualquer cartão para focar a telemetria acima.</span>
         </div>
         <div class="rt-compare-grid" id="rt-compare-grid"></div>
       </div>
@@ -447,39 +491,34 @@
     <div class="card">
       <div class="flex-between">
         <div>
-          <h2>Simulador 2 — Máquina de Estados do Contador (K, N, M e S)</h2>
-          <p class="small muted">Executa diretamente a classe <code>AvaliadorPostura</code> portada de <code>sensor-postura/postura_logica.py</code>.</p>
+          <h2>Máquina de Estados do Contador (K, N, M e S)</h2>
+          <p class="small muted">Port fiel de <code>sensor-postura/postura_logica.py</code> (validado contra <code>test_postura_logica.py</code>).</p>
         </div>
-        <span class="pill pill-ok">Port validado · test_postura_logica.js</span>
-      </div>
-
-      <div class="callout ok small">
-        <strong>Port fiel validado contra <code>test_postura_logica.py</code> (versão <code>a09a588</code>):</strong>
-        desconto de <code>-1</code> por quadro correto, perdas curtas (<code>≤ N</code>) somando como indício (T3), trava <code>M = ⌈(K+1)/2⌉</code> para impedir alerta majoritariamente por perdas, e janela de saída <code>S</code> exigindo quadros corretos seguidos.
+        <span class="pill pill-ok">15/15 testes validados</span>
       </div>
 
       <div class="grid-4 section-gap">
         <div class="card-muted">
-          <label class="small" for="s2-k"><strong>K (quadros ruins p/ alerta):</strong> <span class="mono" id="s2-k-val">60</span></label>
+          <label class="small" for="s2-k"><strong>K (quadros p/ alerta):</strong> <span class="mono" id="s2-k-val">60</span></label>
           <input type="range" id="s2-k" min="10" max="100" step="1" value="60">
-          <div class="small muted">Trava automática: <code>M = <span id="s2-m-val">31</span></code></div>
+          <div class="small muted">Trava: <code>M = <span id="s2-m-val">31</span></code></div>
         </div>
         <div class="card-muted">
-          <label class="small" for="s2-n"><strong>N (perdas seguidas toleradas):</strong> <span class="mono" id="s2-n-val">5</span></label>
+          <label class="small" for="s2-n"><strong>N (perdas toleradas):</strong> <span class="mono" id="s2-n-val">5</span></label>
           <input type="range" id="s2-n" min="0" max="15" step="1" value="5">
-          <div class="small muted">Passou de N → zera e <code>SEM_USUARIO</code></div>
+          <div class="small muted">Passou de N → zera tudo</div>
         </div>
         <div class="card-muted">
-          <label class="small" for="s2-s"><strong>S (bons seguidos p/ sair):</strong> <span class="mono" id="s2-s-val">12</span></label>
+          <label class="small" for="s2-s"><strong>S (saída do alerta):</strong> <span class="mono" id="s2-s-val">12</span></label>
           <input type="range" id="s2-s" min="0" max="30" step="1" value="12">
-          <div class="small muted"><code>0</code> = saída instantânea (antigo)</div>
+          <div class="small muted"><code>0</code> = saída instantânea</div>
         </div>
         <div class="card-muted">
           <label class="small" for="s2-scenario"><strong>Cenário (120 quadros):</strong></label>
           <select id="s2-scenario" style="width:100%; margin-top:4px;">
             <option value="sustentada">Má postura sustentada + saída S</option>
             <option value="perdas_toleradas">Má postura com 3 perdas no meio (≤ N)</option>
-            <option value="perdas_excedidas">Má postura com rajada longa de perdas (&gt; N)</option>
+            <option value="perdas_excedidas">Má postura com rajada longa (&gt; N)</option>
             <option value="trava_m">Trava M (muitas perdas, poucos medidos)</option>
             <option value="rajada_curta">Rajada curta (&lt; K) com desconto gradual</option>
           </select>
@@ -493,11 +532,11 @@
         </div>
         <div class="card-muted">
           <div class="kpi mono" id="s2-trigger-frame">—</div>
-          <div class="kpi-label">Quadro de disparo / saída</div>
+          <div class="kpi-label">Disparo / saída</div>
         </div>
         <div class="card-muted">
           <div class="kpi mono" id="s2-max-count">—</div>
-          <div class="kpi-label">Pico do contador (c / K · m / M)</div>
+          <div class="kpi-label">Pico (c / K · m / M)</div>
         </div>
       </div>
 
@@ -505,7 +544,7 @@
         <svg id="s2-chart" viewBox="0 0 920 240" role="img" aria-label="Gráfico da evolução do contador K, medidos M e estado de ALERTA"></svg>
       </div>
       <p class="small muted" style="margin-top:8px;">
-        Linha azul: contador <code>c</code>. Linha verde pontilhada: <code>medidos</code> (trava <code>M</code>). Linha vermelha tracejada: limiar <code>K</code> (dispara em <code>K+1</code>). Faixas cinza: <code>SEM_USUARIO</code>. Faixa vermelha suave: janela em <code>ALERTA</code> (incluindo saída <code>S</code>).
+        Linha teal: contador <code>c</code>. Linha verde pontilhada: <code>medidos</code> (trava <code>M</code>). Linha vermelha tracejada: limiar <code>K</code> (dispara em <code>K+1</code>). Faixas cinza: <code>SEM_USUARIO</code>. Faixa vermelha suave: janela em <code>ALERTA</code> (inclui saída <code>S</code>).
       </p>
     </div>
   </section>
@@ -513,15 +552,10 @@
 </main>
 
 <footer class="site-footer">
-  <div>
-    <strong>DIHMO</strong> · TCC Técnico em Eletrônica (3º EIM · ETEC Takashi Morita) · Raspberry Pi 3B + LCD 16×2 / OLED + B1/B2/B3 + MoveNet Lightning
-  </div>
-  <div>
-    Ref. código principal: <code>TCC-3EIM-ETECTM</code> · <code>coleta/VERSAO: a09a588</code> · Modo offline-first
-  </div>
+  <div><strong>DIHMO</strong> · Técnico em Eletrônica (3º EIM · ETEC Takashi Morita) · Raspberry Pi 3B + LCD 16×2 / OLED + B1/B2/B3</div>
+  <div><code>TCC-3EIM-ETECTM</code> · <code>coleta/VERSAO: a09a588</code></div>
 </footer>
 
-<!-- Scripts modulares (compatíveis com HTTP/GitHub Pages e abertura local file:// offline) -->
 <script defer src="js/core/postura-config.js"></script>
 <script defer src="js/core/postura-logica.js"></script>
 <script defer src="js/core/format.js"></script>

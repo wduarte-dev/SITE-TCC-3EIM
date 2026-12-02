@@ -1,35 +1,36 @@
 /**
- * Componentes reutilizáveis: cards, tabelas, botões, badges, callouts, inputs e barras.
+ * Componentes reutilizáveis: cards, medidores segmentados (Opção B), KPIs limpos (Opção C),
+ * botões, badges, callouts e tabelas.
  */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px 24px;
+  border-radius: var(--radius-lg);
+  padding: 24px 26px;
   box-shadow: var(--shadow);
 }
 
 .card-muted {
   background: var(--surface-alt);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 15px 17px;
+  border-radius: var(--radius);
+  padding: 16px 18px;
 }
 
 .kpi {
-  font-size: 25px;
+  font-size: 28px;
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   font-variant-numeric: tabular-nums;
 }
 
 .kpi-label {
-  font-size: 11.5px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 700;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   margin-top: 4px;
 }
 
@@ -37,8 +38,8 @@
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
+  gap: 6px;
+  padding: 4px 11px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
@@ -74,9 +75,9 @@
   display: inline-block;
   padding: 4px 12px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
 }
 
 .status-OK {
@@ -97,45 +98,49 @@
   border: 1px solid var(--danger);
 }
 
-/* Callouts */
+/* Callouts discretos */
 .callout {
-  border-left: 4px solid var(--accent);
-  background: var(--accent-soft);
-  padding: 12px 16px;
+  border-left: 3px solid var(--accent);
+  background: var(--surface-alt);
+  border-top: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 11px 15px;
   border-radius: 0 10px 10px 0;
   margin: 12px 0;
 }
 
 .callout.warn {
   border-left-color: var(--warn);
-  background: var(--warn-soft);
 }
 
 .callout.danger {
   border-left-color: var(--danger);
-  background: var(--danger-soft);
 }
 
 .callout.ok {
   border-left-color: var(--ok);
-  background: var(--ok-soft);
 }
 
-/* Botões */
+/* Botões táteis */
 .btn-primary {
   background: var(--accent);
-  color: #ffffff;
+  color: #071314;
   border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  padding: 8px 14px;
+  border-radius: 10px;
+  padding: 8px 15px;
   font-family: var(--font);
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   transition: background var(--transition), transform var(--transition), opacity var(--transition);
+}
+
+[data-theme="light"] .btn-primary {
+  color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -144,20 +149,42 @@
 }
 
 .btn-primary:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-[data-theme="dark"] .btn-primary {
-  color: #0b1120;
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all var(--transition);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .btn-danger-outline {
   background: transparent;
   color: var(--danger);
   border: 1px solid var(--danger);
-  border-radius: var(--radius-sm);
-  padding: 7px 12px;
+  border-radius: 10px;
+  padding: 7px 13px;
   font-family: var(--font);
   font-size: 12.5px;
   font-weight: 700;
@@ -177,8 +204,8 @@
 .preset-btn {
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  padding: 7px 12px;
+  border-radius: 999px;
+  padding: 7px 13px;
   font-family: var(--font);
   font-size: 12.5px;
   font-weight: 600;
@@ -200,25 +227,29 @@
 
 .preset-btn.active {
   background: var(--accent);
-  color: #ffffff;
+  color: #071314;
   border-color: var(--accent);
 }
 
-[data-theme="dark"] .preset-btn.active {
-  color: #0b1120;
+[data-theme="light"] .preset-btn.active {
+  color: #ffffff;
 }
 
 .nav-btn {
-  background: var(--text);
-  color: var(--surface);
+  background: var(--accent);
+  color: #071314;
   border: none;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   padding: 8px 16px;
   font-family: var(--font);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: opacity var(--transition), transform var(--transition);
+  transition: opacity var(--transition);
+}
+
+[data-theme="light"] .nav-btn {
+  color: #ffffff;
 }
 
 .nav-btn:hover:not(:disabled) {
@@ -231,19 +262,20 @@
 }
 
 .nav-btn.secondary {
-  background: var(--neutral-pill-bg);
+  background: var(--surface-subtle);
   color: var(--text);
+  border: 1px solid var(--border);
 }
 
-/* Inputs e controles */
+/* Inputs */
 select,
 input[type="text"],
 input[type="number"] {
   font-family: var(--font);
   font-size: 13.5px;
-  padding: 7px 10px;
+  padding: 7px 11px;
   border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   background: var(--surface);
   color: var(--text);
   transition: border-color var(--transition), box-shadow var(--transition);
@@ -266,17 +298,18 @@ input[type="range"] {
 /* Mode switch */
 .mode-switch {
   display: inline-flex;
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  background: var(--surface-subtle);
 }
 
 .mode-switch button {
   border: none;
   background: transparent;
   color: var(--muted);
-  padding: 7px 13px;
+  padding: 6px 13px;
+  border-radius: 999px;
   font-family: var(--font);
   font-size: 12.5px;
   font-weight: 700;
@@ -286,18 +319,18 @@ input[type="range"] {
 
 .mode-switch button.active {
   background: var(--accent);
-  color: #ffffff;
+  color: #071314;
 }
 
-[data-theme="dark"] .mode-switch button.active {
-  color: #0b1120;
+[data-theme="light"] .mode-switch button.active {
+  color: #ffffff;
 }
 
 /* Tabelas */
 .table-wrap {
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
 }
 
@@ -342,11 +375,11 @@ tr:hover td {
   background: var(--accent-soft) !important;
 }
 
-/* Barras de progresso */
+/* Barras simples */
 .bar-track {
   width: 100%;
-  height: 10px;
-  background: var(--neutral-pill-bg);
+  height: 8px;
+  background: var(--seg-empty);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -354,5 +387,59 @@ tr:hover td {
 .bar-fill {
   height: 100%;
   border-radius: 999px;
-  transition: width 180ms ease;
+  transition: width 160ms ease;
+}
+
+/* ==================== MEDIDORES SEGMENTADOS (OPÇÃO B) ==================== */
+.seg-gauge-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.seg-gauge {
+  display: grid;
+  grid-template-columns: 62px 1fr 70px;
+  align-items: center;
+  gap: 10px;
+}
+
+.seg-label {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.seg-cells {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 3px;
+  height: 14px;
+}
+
+.seg-cell {
+  border-radius: 3px;
+  background: var(--seg-empty);
+  transition: background 120ms ease;
+}
+
+.seg-cell.on-accent {
+  background: var(--accent);
+}
+
+.seg-cell.on-warn {
+  background: var(--warn);
+}
+
+.seg-cell.on-danger {
+  background: var(--danger);
+}
+
+.seg-val {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--muted);
 }

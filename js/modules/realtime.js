@@ -1,14 +1,35 @@
 /**
  * Aba 5 — Tempo Real (Webcam · Online com MoveNet Lightning).
- *
- * Recurso principal: Aba superior para selecionar entre os conjuntos de limiares
- * (Inicial [Pi 12°/12%] + os 3 conjuntos empíricos anteriores: Dia 1, Dia 2 e Juntas),
- * rodando todos os avaliadores em paralelo sobre a mesma câmera e baseline calibrada
- * para comparar o nível de detecção em tempo real sem precisar recalibrar ao trocar de aba.
+ * HUD Mistura B + C:
+ * - Aba superior segmentada com os 4 conjuntos de limiares (Inicial + Dia 1 + Dia 2 + Juntas)
+ * - Hero Status gigante + 4 KPIs limpos (Ângulo, a/b, c/b, Nariz)
+ * - 4 Medidores segmentados estilo bancada para K=60, M=31, N=5 e S=12
+ * - Faixa inferior de comparação paralela ao vivo
  */
 (function (root) {
   "use strict";
   root.DIHMO = root.DIHMO || {};
+
+  const SEG_COUNT = 16;
+
+  function buildSegCells(containerId) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = Array.from({ length: SEG_COUNT }, () => '<span class="seg-cell"></span>').join("");
+  }
+
+  function updateSegGauge(containerId, valId, current, max, tone) {
+    const el = document.getElementById(containerId);
+    const valEl = document.getElementById(valId);
+    if (valEl) valEl.textContent = `${current} / ${max}`;
+    if (!el) return;
+    const filled = max > 0 ? Math.min(SEG_COUNT, Math.round((current / max) * SEG_COUNT)) : 0;
+    const cls = tone === "danger" ? "on-danger" : tone === "warn" ? "on-warn" : "on-accent";
+    const cells = el.children;
+    for (let i = 0; i < cells.length; i++) {
+      cells[i].className = i < filled ? `seg-cell ${cls}` : "seg-cell";
+    }
+  }
 
   function initRealtimeWebcam() {
     const {
@@ -34,22 +55,26 @@
     const badgeEl = document.getElementById("rt-model-badge");
     const tabsWrap = document.getElementById("rt-threshold-tabs");
     const compareGrid = document.getElementById("rt-compare-grid");
-    const activeParamsBox = document.getElementById("rt-active-params");
+    const heroBox = document.getElementById("rt-status-hero");
 
-    let activeThresholdId = "juntas"; // Padrão empírico; usuário troca livremente na aba superior
+    // Inicializar células dos 4 medidores segmentados (K, M, N, S)
+    buildSegCells("rt-seg-k");
+    buildSegCells("rt-seg-m");
+    buildSegCells("rt-seg-n");
+    buildSegCells("rt-seg-s");
+
+    let activeThresholdId = "juntas";
     let stream = null;
     let detector = null;
     let running = false;
-    let phase = "AGUARDANDO_CALIBRACAO"; // AGUARDANDO_CALIBRACAO | CONTAGEM | CALIBRANDO | ATIVO
+    let phase = "AGUARDANDO_CALIBRACAO";
     let phaseEndTs = 0;
 
-    // Amostras coletadas na calibração
     let calAngs = [];
     let calRazs = [];
     let calCbs = [];
     let calNoses = [];
 
-    // Avaliadores paralelos (um por conjunto em THRESHOLD_SETS) + último resultado de cada um
     let avaliadores = {};
     let lastResults = {};
     let lastFrameTs = performance.now();
@@ -68,7 +93,7 @@
         const cuts =
           ts.cb !== null
             ? `${fmt(ts.ang, "°")} · ${fmt(ts.qr, "%")} · c/b ${fmt(ts.cb, "%")} · nar ${fmt(ts.dn, "%")}`
-            : `${fmt(ts.ang, "°")} · ${fmt(ts.qr, "%")} (2 métricas · Pi)`;
+            : `${fmt(ts.ang, "°")} · ${fmt(ts.qr, "%")} (2m · Pi)`;
 
         return `
           <button type="button" class="rt-th-tab ${isActive ? "active" : ""}" data-th-id="${ts.id}" role="tab" aria-selected="${isActive}">
@@ -82,32 +107,8 @@
       }).join("");
 
       tabsWrap.querySelectorAll(".rt-th-tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          selectThresholdSet(btn.dataset.thId);
-        });
+        btn.addEventListener("click", () => selectThresholdSet(btn.dataset.thId));
       });
-
-      renderActiveParamsBanner();
-    }
-
-    function renderActiveParamsBanner() {
-      const ts = getActiveSet();
-      const extraInfo =
-        ts.cb !== null
-          ? `<code>d_cb &gt; ${fmt(ts.cb, "%")}</code> · <code>d_nose &gt; ${fmt(ts.dn, "%")}</code> · `
-          : `<em>somente 2 métricas (exato de postura_config.py)</em> · `;
-
-      activeParamsBox.innerHTML = `
-        <strong>Conjunto selecionado na aba acima: ${ts.nome} (${ts.sub})</strong> —
-        <code>desvio_angulo &gt; ${fmt(ts.ang, "°")}</code> ·
-        <code>queda_razao &gt; ${fmt(ts.qr, "%")}</code> ·
-        ${extraInfo}
-        <code>média móvel = ${POSTURA_CFG.HISTORICO_TAMANHO}</code> ·
-        <code>K = ${POSTURA_CFG.FRAMES_PARA_ALERTA}</code> ·
-        <code>N = ${POSTURA_CFG.PERDAS_TOLERADAS}</code> ·
-        <code>M = ${POSTURA_CFG.MINIMO_RUINS_MEDIDOS}</code> ·
-        <code>S = ${POSTURA_CFG.QUADROS_PARA_SAIR_ALERTA}</code>.
-      `;
     }
 
     function renderCompareStrip() {
@@ -125,7 +126,7 @@
             ? "var(--danger)"
             : st === "ATENCAO"
               ? "var(--warn)"
-              : "var(--ok)";
+              : "var(--accent)";
         const motivos =
           phase === "ATIVO" && res && res.motivos && res.motivos.length
             ? "Disparo: " + res.motivos.join(", ")
@@ -139,21 +140,19 @@
               <strong class="small">${ts.nome}</strong>
               <span class="rt-live-dot ${stCls}">${st}</span>
             </div>
-            <div class="bar-track" style="height:7px; margin-bottom:6px;">
+            <div class="bar-track" style="height:6px; margin-bottom:6px;">
               <div class="bar-fill" style="width:${pct}%; background:${barColor};"></div>
             </div>
-            <div class="flex-between small muted mono" style="font-size:11.5px;">
+            <div class="flex-between small muted mono" style="font-size:11px;">
               <span>c=${c}/${POSTURA_CFG.FRAMES_PARA_ALERTA}</span>
               <span>m=${m}/${POSTURA_CFG.MINIMO_RUINS_MEDIDOS}</span>
             </div>
-            <div class="small muted" style="font-size:11.5px; margin-top:4px;">${motivos}</div>
+            <div class="small muted" style="font-size:11px; margin-top:4px;">${motivos}</div>
           </div>`;
       }).join("");
 
       compareGrid.querySelectorAll(".rt-compare-card").forEach((card) => {
-        card.addEventListener("click", () => {
-          selectThresholdSet(card.dataset.thId);
-        });
+        card.addEventListener("click", () => selectThresholdSet(card.dataset.thId));
       });
     }
 
@@ -163,6 +162,9 @@
       renderCompareStrip();
       if (phase === "ATIVO" && lastResults[id]) {
         updateStatusUI(lastResults[id].status_exibido, lastResults[id].status, lastResults[id]);
+      } else {
+        const ts = getActiveSet();
+        document.getElementById("rt-active-label").textContent = `${ts.nome} · ${ts.sub}`;
       }
     }
 
@@ -177,38 +179,64 @@
     function updateStatusUI(exibido, quadro, res) {
       const exEl = document.getElementById("rt-status-exibido");
       exEl.textContent = exibido;
-      if (exibido === "CORRETA") exEl.style.color = "var(--ok)";
-      else if (exibido === "ATENCAO") exEl.style.color = "var(--warn)";
-      else if (exibido === "ALERTA") exEl.style.color = "var(--danger)";
-      else exEl.style.color = "var(--muted)";
+
+      heroBox.className = "rt-status-hero";
+      if (exibido === "CORRETA") {
+        heroBox.classList.add("hero-CORRETA");
+        exEl.style.color = "var(--ok)";
+      } else if (exibido === "ATENCAO") {
+        heroBox.classList.add("hero-ATENCAO");
+        exEl.style.color = "var(--warn)";
+      } else if (exibido === "ALERTA") {
+        heroBox.classList.add("hero-ALERTA");
+        exEl.style.color = "var(--danger)";
+      } else {
+        exEl.style.color = "var(--muted)";
+      }
 
       const ts = getActiveSet();
-      document.getElementById("rt-active-label").textContent = `${ts.nome} (${ts.sub})`;
+      document.getElementById("rt-active-label").textContent = `${ts.nome} · ${ts.sub}`;
       document.getElementById("rt-status-quadro").textContent = "quadro: " + (quadro || "—");
 
       const avInst = avaliadores[activeThresholdId];
-      if (avInst) {
-        document.getElementById("rt-cont").textContent = `${avInst.contador} / ${POSTURA_CFG.FRAMES_PARA_ALERTA}`;
-        document.getElementById("rt-med").textContent = `${avInst.medidos} / ${POSTURA_CFG.MINIMO_RUINS_MEDIDOS}`;
-        document.getElementById("rt-perd").textContent = `${avInst.perdidos} / ${POSTURA_CFG.PERDAS_TOLERADAS}`;
-        document.getElementById("rt-bons").textContent = `${avInst.bons_seguidos} / ${POSTURA_CFG.QUADROS_PARA_SAIR_ALERTA}`;
-      }
+      const c = avInst ? avInst.contador : 0;
+      const m = avInst ? avInst.medidos : 0;
+      const p = avInst ? avInst.perdidos : 0;
+      const b = avInst ? avInst.bons_seguidos : 0;
+
+      updateSegGauge(
+        "rt-seg-k",
+        "rt-cont",
+        c,
+        POSTURA_CFG.FRAMES_PARA_ALERTA,
+        exibido === "ALERTA" ? "danger" : c > 0 ? "warn" : "accent"
+      );
+      updateSegGauge(
+        "rt-seg-m",
+        "rt-med",
+        m,
+        POSTURA_CFG.MINIMO_RUINS_MEDIDOS,
+        m >= POSTURA_CFG.MINIMO_RUINS_MEDIDOS ? "warn" : "accent"
+      );
+      updateSegGauge("rt-seg-n", "rt-perd", p, POSTURA_CFG.PERDAS_TOLERADAS, p > 0 ? "warn" : "accent");
+      updateSegGauge("rt-seg-s", "rt-bons", b, POSTURA_CFG.QUADROS_PARA_SAIR_ALERTA, "accent");
 
       if (res && res.angulo !== null) {
-        document.getElementById("rt-ang").textContent = `${fmt(res.angulo, "°")} (desvio ${fmt(res.desvio_angulo, "°")} / >${fmt(ts.ang, "°")})`;
-        document.getElementById("rt-raz").textContent = `${fmt3(res.razao)} (queda ${fmt(res.queda_razao * 100, "%")} / >${fmt(ts.qr, "%")})`;
+        document.getElementById("rt-ang").textContent = fmt(res.desvio_angulo, "°");
+        document.getElementById("rt-ang-sub").textContent = `θ=${fmt1(res.angulo, "°")} · corte >${fmt(ts.ang, "°")}`;
+
+        document.getElementById("rt-raz").textContent = fmt(res.queda_razao * 100, "%");
+        document.getElementById("rt-raz-sub").textContent = `a/b=${fmt3(res.razao)} · corte >${fmt(ts.qr, "%")}`;
+
         document.getElementById("rt-cb").textContent =
-          ts.cb !== null
-            ? res.d_cb_pct !== null
-              ? `${fmt(res.d_cb_pct, "%")} (corte >${fmt(ts.cb, "%")})`
-              : "sem outra orelha"
-            : "não usado (2m)";
+          ts.cb !== null ? (res.d_cb_pct !== null ? fmt(res.d_cb_pct, "%") : "—") : "n/u";
+        document.getElementById("rt-cb-sub").textContent =
+          ts.cb !== null ? `corte >${fmt(ts.cb, "%")}` : "somente 2 métricas (Pi)";
+
         document.getElementById("rt-dn").textContent =
-          ts.dn !== null
-            ? res.d_nose_pct !== null
-              ? `${fmt(res.d_nose_pct, "%")} (corte >${fmt(ts.dn, "%")})`
-              : "sem nariz"
-            : "não usado (2m)";
+          ts.dn !== null ? (res.d_nose_pct !== null ? fmt(res.d_nose_pct, "%") : "—") : "n/u";
+        document.getElementById("rt-dn-sub").textContent =
+          ts.dn !== null ? `corte >${fmt(ts.dn, "%")}` : "somente 2 métricas (Pi)";
       } else if (phase === "ATIVO") {
         document.getElementById("rt-ang").textContent = "—";
         document.getElementById("rt-raz").textContent = "—";
@@ -241,9 +269,8 @@
 
       if (pontos) {
         const [xo, yo, xe, ye, xd, yd] = pontos;
-        // Linha c (orelha-orelha) se disponível
         if (extraPts && extraPts.od) {
-          ctx.strokeStyle = "#fb923c";
+          ctx.strokeStyle = "#f59e0b";
           ctx.lineWidth = 1.8;
           ctx.setLineDash([5, 4]);
           ctx.beginPath();
@@ -252,9 +279,8 @@
           ctx.stroke();
           ctx.setLineDash([]);
         }
-        // Linha nariz → ponto médio dos ombros se disponível
         if (extraPts && extraPts.nz) {
-          ctx.strokeStyle = "#34d399";
+          ctx.strokeStyle = "#2dd4bf";
           ctx.lineWidth = 1.6;
           ctx.setLineDash([4, 4]);
           ctx.beginPath();
@@ -264,7 +290,6 @@
           ctx.setLineDash([]);
         }
 
-        // Linhas principais do serviço (orelha-ombro e ombro-ombro)
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -272,13 +297,13 @@
         ctx.lineTo(xe, ye);
         ctx.stroke();
 
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.moveTo(xe, ye);
         ctx.lineTo(xd, yd);
         ctx.stroke();
 
-        ctx.fillStyle = "#3b82f6";
+        ctx.fillStyle = "#2dd4bf";
         ctx.beginPath();
         ctx.arc(xo, yo, 6, 0, Math.PI * 2);
         ctx.fill();
@@ -292,13 +317,13 @@
         ctx.fill();
 
         if (extraPts && extraPts.od) {
-          ctx.fillStyle = "#fb923c";
+          ctx.fillStyle = "#f59e0b";
           ctx.beginPath();
           ctx.arc(extraPts.od.x, extraPts.od.y, 4.5, 0, Math.PI * 2);
           ctx.fill();
         }
         if (extraPts && extraPts.nz) {
-          ctx.fillStyle = "#34d399";
+          ctx.fillStyle = "#2dd4bf";
           ctx.beginPath();
           ctx.arc(extraPts.nz.x, extraPts.nz.y, 4.5, 0, Math.PI * 2);
           ctx.fill();
@@ -306,11 +331,11 @@
       }
 
       if (overlayText) {
-        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
-        ctx.fillRect(10, 10, canvas.width - 20, 36);
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 14px system-ui, sans-serif";
-        ctx.fillText(overlayText, 20, 33);
+        ctx.fillStyle = "rgba(12, 16, 21, 0.8)";
+        ctx.fillRect(12, canvas.height - 46, canvas.width - 24, 34);
+        ctx.fillStyle = "#eef2f6";
+        ctx.font = "bold 13.5px ui-monospace, monospace";
+        ctx.fillText(overlayText, 22, canvas.height - 24);
       }
     }
 
@@ -322,7 +347,6 @@
       if (dt > 0) fpsSmooth = fpsSmooth ? 0.85 * fpsSmooth + 0.15 * (1 / dt) : 1 / dt;
       document.getElementById("rt-fps").textContent = fmt1(fpsSmooth, " fps");
 
-      // Espelhar frame igual cv2.flip(frame, 1) antes do MoveNet
       ctx.save();
       ctx.translate(canvas.width, 0);
       ctx.scale(-1, 1);
@@ -378,12 +402,12 @@
       let overlay = "";
 
       if (phase === "AGUARDANDO_CALIBRACAO") {
-        overlay = "Aguardando calibração — clique em Recalibrar";
-        updateStatusUI("AGUARDANDO_CALIBRACAO", "—", null);
+        overlay = "AGUARDANDO CALIBRAÇÃO — CLIQUE EM RECALIBRAR";
+        updateStatusUI("AGUARDANDO", "—", null);
       } else if (phase === "CONTAGEM") {
         const rest = Math.max(0, (phaseEndTs - performance.now()) / 1000);
-        overlay = `Fique na postura CORRETA. Calibrando em ${Math.ceil(rest)}s...`;
-        updateStatusUI("CONTAGEM", `${Math.ceil(rest)}s`, null);
+        overlay = `POSTURA CORRETA · CALIBRANDO EM ${Math.ceil(rest)}s`;
+        updateStatusUI(`EM ${Math.ceil(rest)}s`, "contagem", null);
         if (rest <= 0) {
           phase = "CALIBRANDO";
           phaseEndTs = performance.now() + durCal * 1000;
@@ -403,7 +427,7 @@
             if (extras && extras.noseRelB !== null) calNoses.push(extras.noseRelB);
           }
         }
-        overlay = `Calibrando... fique parado (${rest.toFixed(1)}s · ${calAngs.length} amostras)`;
+        overlay = `CALIBRANDO · ${rest.toFixed(1)}s (${calAngs.length} amostras)`;
         updateStatusUI("CALIBRANDO", `${calAngs.length} amostras`, null);
 
         if (rest <= 0) {
@@ -412,7 +436,7 @@
             phase = "AGUARDANDO_CALIBRACAO";
             avaliadores = {};
             lastResults = {};
-            msgEl.textContent = "Calibração falhou (menos de 5 detecções válidas). Tente novamente.";
+            msgEl.textContent = "Calibração falhou (< 5 amostras válidas). Tente novamente.";
             document.getElementById("rt-baseline").textContent = "Falhou — recalibre";
           } else {
             const baseCb = calCbs.length
@@ -436,24 +460,22 @@
             });
 
             phase = "ATIVO";
-            msgEl.textContent = `Baseline calibrada (${calAngs.length} amostras). Todos os 4 conjuntos estão avaliando em paralelo — troque nas abas acima para comparar!`;
+            msgEl.textContent = `Baseline calibrada (${calAngs.length} amostras). 4 conjuntos ativos em paralelo.`;
             document.getElementById("rt-baseline").textContent =
-              `θ=${fmt1(base[0], "°")} · a/b=${fmt3(base[1])}` +
+              `Baseline: θ=${fmt1(base[0], "°")} · a/b=${fmt3(base[1])}` +
               (baseCb !== null ? ` · c/b=${fmt3(baseCb)}` : "");
           }
         }
       } else if (phase === "ATIVO") {
         THRESHOLD_SETS.forEach((ts) => {
           const inst = avaliadores[ts.id];
-          if (inst) {
-            lastResults[ts.id] = inst.avaliar(pontos, extras);
-          }
+          if (inst) lastResults[ts.id] = inst.avaliar(pontos, extras);
         });
         const ts = getActiveSet();
         const activeAv = avaliadores[activeThresholdId];
         const activeRes = lastResults[activeThresholdId];
         if (activeAv && activeRes) {
-          overlay = `[${ts.curto}] ${activeRes.status_exibido}  |  c=${activeAv.contador}/${POSTURA_CFG.FRAMES_PARA_ALERTA}  m=${activeAv.medidos}/${POSTURA_CFG.MINIMO_RUINS_MEDIDOS}`;
+          overlay = `[${ts.curto}] ${activeRes.status_exibido}  |  K:${activeAv.contador}/${POSTURA_CFG.FRAMES_PARA_ALERTA}  M:${activeAv.medidos}/${POSTURA_CFG.MINIMO_RUINS_MEDIDOS}`;
           updateStatusUI(activeRes.status_exibido, activeRes.status, activeRes);
         }
         updateTabBadgesLive();
@@ -472,7 +494,7 @@
         detector = await MoveNetLoader.getMoveNetDetector((m) => {
           msgEl.textContent = m;
         });
-        badgeEl.textContent = "MoveNet Lightning ativo";
+        badgeEl.textContent = "MoveNet ativo";
         badgeEl.className = "pill pill-ok";
 
         msgEl.textContent = "Solicitando permissão da webcam...";
@@ -489,8 +511,7 @@
         lastResults = {};
         btnRecal.disabled = false;
         btnStop.disabled = false;
-        msgEl.textContent =
-          "Câmera ativa. Clique em 'Recalibrar' para definir sua baseline e comparar os limiares ao vivo.";
+        msgEl.textContent = "Câmera ativa. Clique em 'Recalibrar' para definir sua baseline.";
         requestAnimationFrame(loop);
       } catch (err) {
         btnStart.disabled = false;
@@ -509,7 +530,7 @@
       lastResults = {};
       renderCompareStrip();
       updateTabBadgesLive();
-      msgEl.textContent = `Contagem de ${contagem} s iniciada: ajeite-se na postura correta!`;
+      msgEl.textContent = `Contagem de ${contagem} s iniciada: fique na postura correta.`;
     });
 
     btnStop.addEventListener("click", () => {
@@ -525,6 +546,7 @@
       avaliadores = {};
       lastResults = {};
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      updateStatusUI("AGUARDANDO", "—", null);
       renderCompareStrip();
       updateTabBadgesLive();
       msgEl.textContent = "Câmera parada.";
@@ -532,6 +554,7 @@
 
     renderThresholdTabs();
     renderCompareStrip();
+    updateStatusUI("AGUARDANDO", "—", null);
   }
 
   root.DIHMO.initRealtimeWebcam = initRealtimeWebcam;

@@ -1,95 +1,99 @@
 /**
- * Design tokens — DIHMO TCC (ETEC Takashi Morita)
- * Paleta curada em HSL para máxima legibilidade em projetor e tela (modo claro e escuro).
+ * Design tokens — DIHMO TCC (Mistura Opção B: Instrumento de Bancada + Opção C: Editorial Minimalista)
+ * - Escuro (padrão): carvão fosco + teal técnico + âmbar + vermelho sinal (eletrônica de precisão).
+ * - Claro: pedra quente + superfícies brancas limpas + contraste editorial para projetor.
  */
 :root {
-  /* Superfícies */
-  --bg: hsl(216 28% 96%);
-  --surface: hsl(0 0% 100%);
-  --surface-alt: hsl(214 32% 97%);
-  --surface-elevated: hsl(0 0% 100%);
-  --topbar-bg: hsl(222 47% 11%);
-  --topbar-border: hsl(217 33% 20%);
+  /* Modo Claro — Editorial Minimalista (Opção C) */
+  --bg: #f3f2ee;
+  --surface: #ffffff;
+  --surface-alt: #f8f7f4;
+  --surface-subtle: #efede8;
+  --topbar-bg: rgba(255, 255, 255, 0.88);
+  --topbar-pill-bg: #efede8;
+  --topbar-border: #e4e2dc;
 
-  /* Bordas e sombras */
-  --border: hsl(214 25% 86%);
-  --border-strong: hsl(214 22% 76%);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
-  --shadow: 0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --border: #e5e3dc;
+  --border-strong: #d3d0c7;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow: 0 8px 28px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
 
-  /* Tipografia */
-  --text: hsl(222 47% 11%);
-  --text-secondary: hsl(215 25% 27%);
-  --muted: hsl(215 16% 45%);
+  --text: #14171a;
+  --text-secondary: #374151;
+  --muted: #64748b;
 
-  /* Semântica */
-  --accent: hsl(221 76% 48%);
-  --accent-hover: hsl(221 80% 42%);
-  --accent-soft: hsl(217 100% 96%);
-  --accent-ring: hsla(221, 76%, 48%, 0.22);
+  /* Acento técnico (Teal/Esmeralda de bancada) */
+  --accent: #0f766e;
+  --accent-hover: #0d5f59;
+  --accent-soft: #e6f6f4;
+  --accent-ring: rgba(15, 118, 110, 0.22);
 
-  --ok: hsl(160 84% 31%);
-  --ok-soft: hsl(152 76% 95%);
+  --ok: #15803d;
+  --ok-soft: #e8f7ee;
 
-  --warn: hsl(34 92% 41%);
-  --warn-soft: hsl(48 100% 95%);
+  --warn: #b45309;
+  --warn-soft: #fef3c7;
 
-  --danger: hsl(0 74% 50%);
-  --danger-soft: hsl(0 93% 96%);
+  --danger: #dc2626;
+  --danger-soft: #fee2e2;
 
-  --neutral-pill-bg: hsl(214 26% 91%);
-  --neutral-pill-text: hsl(215 25% 27%);
+  --neutral-pill-bg: #eceae4;
+  --neutral-pill-text: #334155;
 
-  --code-bg: hsl(214 30% 93%);
-  --code-text: hsl(222 47% 14%);
+  --code-bg: #efede8;
+  --code-text: #14171a;
 
-  /* Raios e espaçamentos */
+  --seg-empty: #e5e3dc;
+
   --radius-sm: 8px;
-  --radius: 12px;
-  --radius-lg: 16px;
-  --transition: 150ms cubic-bezier(0.2, 0.6, 0.3, 1);
+  --radius: 14px;
+  --radius-lg: 18px;
+  --transition: 160ms cubic-bezier(0.2, 0.6, 0.3, 1);
 
-  /* Fontes (com fallback local para uso 100% offline) */
   --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
 }
 
 [data-theme="dark"] {
-  --bg: hsl(222 47% 7%);
-  --surface: hsl(222 40% 11%);
-  --surface-alt: hsl(219 34% 15%);
-  --surface-elevated: hsl(220 36% 14%);
-  --topbar-bg: hsl(224 50% 8%);
-  --topbar-border: hsl(217 30% 20%);
+  /* Modo Escuro — Instrumento de Bancada (Opção B) */
+  --bg: #0c1015;
+  --surface: #131922;
+  --surface-alt: #18202b;
+  --surface-subtle: #1e2734;
+  --topbar-bg: rgba(12, 16, 21, 0.9);
+  --topbar-pill-bg: #171f2a;
+  --topbar-border: #232d3b;
 
-  --border: hsl(217 26% 22%);
-  --border-strong: hsl(215 22% 32%);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow: 0 6px 22px rgba(0, 0, 0, 0.38);
-  --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.48);
+  --border: #242f3e;
+  --border-strong: #324154;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 18px 46px rgba(0, 0, 0, 0.55);
 
-  --text: hsl(210 40% 96%);
-  --text-secondary: hsl(214 25% 84%);
-  --muted: hsl(215 18% 64%);
+  --text: #eef2f6;
+  --text-secondary: #cbd5e1;
+  --muted: #8b9bb0;
 
-  --accent: hsl(213 94% 66%);
-  --accent-hover: hsl(213 96% 72%);
-  --accent-soft: hsla(217, 78%, 52%, 0.18);
-  --accent-ring: hsla(213, 94%, 66%, 0.28);
+  --accent: #2dd4bf;
+  --accent-hover: #5eead4;
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --accent-ring: rgba(45, 212, 191, 0.28);
 
-  --ok: hsl(158 64% 52%);
-  --ok-soft: hsla(158, 72%, 32%, 0.22);
+  --ok: #2dd4bf;
+  --ok-soft: rgba(45, 212, 191, 0.14);
 
-  --warn: hsl(43 96% 58%);
-  --warn-soft: hsla(38, 88%, 38%, 0.22);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.16);
 
-  --danger: hsl(0 84% 66%);
-  --danger-soft: hsla(0, 74%, 42%, 0.24);
+  --danger: #f87171;
+  --danger-soft: rgba(239, 68, 68, 0.18);
 
-  --neutral-pill-bg: hsl(217 28% 22%);
-  --neutral-pill-text: hsl(213 30% 86%);
+  --neutral-pill-bg: #1e2734;
+  --neutral-pill-text: #cbd5e1;
 
-  --code-bg: hsl(218 32% 18%);
-  --code-text: hsl(210 38% 92%);
+  --code-bg: #1b2431;
+  --code-text: #e2e8f0;
+
+  --seg-empty: #222c3a;
 }
